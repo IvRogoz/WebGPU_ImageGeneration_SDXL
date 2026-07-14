@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local WebGPU Image Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="">
+        <div>
+          <p class="eyebrow">LOCAL · PRIVATE · WEBGPU</p>
+          <h1>Image Studio</h1>
+        </div>
+      </div>
+      <div id="gpuBadge" class="badge checking"><span></span>Checking WebGPU</div>
+    </header>
+
+    <section class="system-strip" aria-label="System and model information">
+      <div><span>GPU adapter</span><strong id="infoGpu">Detecting…</strong></div>
+      <div><span>Browser</span><strong id="infoBrowser">Detecting…</strong></div>
+      <div><span>WebGPU</span><strong id="infoWebgpu">Checking</strong></div>
+      <div><span>Selected model</span><strong id="infoModel">Loading…</strong></div>
+      <div><span>Precision</span><strong id="infoPrecision">—</strong></div>
+      <div><span>Model disk size</span><strong id="infoSize">—</strong></div>
+      <div><span>Recommended VRAM</span><strong id="infoVram">—</strong></div>
+      <div><span>Resolution</span><strong id="infoResolution">1024×1024</strong></div>
+      <div><span>Residency mode</span><strong id="infoResident">Sequential unload</strong></div>
+    </section>
+
+    <section class="workspace">
+      <form id="generateForm" class="controls">
+        <div class="section-heading">
+          <span>01</span>
+          <div><h2>Describe</h2><p>Everything runs in your browser on your GPU.</p></div>
+        </div>
+
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" rows="7" required autofocus placeholder="A cinematic photograph of a glass observatory above a stormy ocean, dramatic moonlight, intricate reflections"></textarea>
+
+        <label for="negativePrompt">Negative prompt</label>
+        <textarea id="negativePrompt" rows="3" placeholder="blurry, distorted, low quality, watermark"></textarea>
+
+        <div class="field-grid">
+          <div>
+            <label for="model">Local model</label>
+            <select id="model"></select>
+          </div>
+          <div>
+            <label for="resolution">Resolution</label>
+            <select id="resolution">
+              <option value="256">256×256</option>
+              <option value="512">512×512</option>
+              <option value="768">768×768</option>
+              <option value="1024" selected>1024×1024</option>
+            </select>
+          </div>
+          <div>
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="2147483647" placeholder="Random">
+          </div>
+          <div>
+            <label for="steps">Steps</label>
+            <input id="steps" type="number" min="1" max="12" value="6">
+          </div>
+          <div>
+            <label for="guidance">Guidance</label>
+            <input id="guidance" type="number" min="0" max="10" step="0.1" value="1.5">
+          </div>
+        </div>
+
+        <p id="modelNote" class="model-note"></p>
+
+        <div class="actions">
+          <button id="generateButton" class="primary" type="submit" disabled>Generate image</button>
+          <button id="cancelButton" class="secondary" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+
+      <section class="output" aria-live="polite">
+        <div id="emptyState" class="empty-state">
+          <div class="orb"></div>
+          <p>Your generated result will appear here.</p>
+        </div>
+        <img id="resultImage" alt="Generated result" hidden>
+        <div id="progressPanel" class="progress-panel" hidden>
+          <div class="progress-copy"><strong id="progressTitle">Preparing</strong><span id="progressValue">0%</span></div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <p id="progressDetail">Starting the WebGPU engine…</p>
+        </div>
+        <div id="resultMeta" class="result-meta" hidden>
+          <span id="resultStats"></span>
+          <a id="downloadLink" class="download" download="webgpu-generation.png">Save PNG</a>
+        </div>
+        <div id="errorBox" class="error" hidden></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
