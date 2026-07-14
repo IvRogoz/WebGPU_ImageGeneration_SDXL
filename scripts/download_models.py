@@ -38,6 +38,13 @@ FILES = {
 }
 
 
+def is_complete_model_file(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    with path.open("rb") as source:
+        return not source.read(128).startswith(b"version https://git-lfs.github.com/spec/v1")
+
+
 def download(repo: str, relative: str, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(destination.suffix + ".part")
@@ -76,9 +83,11 @@ def main() -> int:
     for folder, (repo, paths) in FILES.items():
         for relative in paths:
             destination = MODEL_ROOT / folder / relative
-            if destination.is_file() and destination.stat().st_size > 0:
+            if is_complete_model_file(destination):
                 print(f"[skip] {folder}/{relative}", flush=True)
                 continue
+            if destination.exists():
+                destination.unlink()
             print(f"[download] {repo}/{relative}", flush=True)
             for attempt in range(1, 6):
                 try:
